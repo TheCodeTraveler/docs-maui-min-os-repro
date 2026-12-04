@@ -42,7 +42,7 @@ There is no fix case: the fix is a docs edit.
 
 CI: [run 47405281141](https://github.com/TheCodeTraveler/docs-maui-min-os-repro/actions/runs/47405281141)
 
-Upstream issue: (to be filed)
+Upstream issue: [dotnet/docs-maui#3665](https://github.com/dotnet/docs-maui/issues/3665)
 
 ## Root cause and recommended fix
 
