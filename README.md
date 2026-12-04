@@ -25,29 +25,29 @@ At 15.0 (iOS) and 17.0 (Mac Catalyst) both projects build.
 - Xcode 27.2, runner `xcode-27`
 - Docs: dotnet/docs-maui `docs/supported-platforms.md` at bd80c5ef71 (2026-09-16), `>=net-maui-11.0` moniker, lines 44-45 and 56
 
-## Legs
+## Cases
 
-[`repro.yml`](.github/workflows/repro.yml) builds two minimal apps (no MAUI package needed: the SDK check is in the iOS and Mac Catalyst packs). It is green only when all four legs behave as listed. A leg that did not run counts as a failure, and the job summary has a table of expected against observed.
+[`repro.yml`](.github/workflows/repro.yml) builds two minimal apps (no MAUI package needed: the SDK check is in the iOS and Mac Catalyst packs). It is green only when all four cases behave as listed. A case that did not run counts as a failure, and the job summary has a table of expected against observed.
 
-| Leg | Version | Must |
+| Case | Version | Must |
 |---|---|---|
 | `ios-docs-value` (bug) | 12.2 | fail with exactly one error, the minimum-value message naming 15.0 |
 | `ios-sdk-minimum` (control) | 15.0 | build with no errors |
 | `maccatalyst-docs-value` (bug) | 15.0 | fail with exactly one error, the minimum-value message naming 17.0 |
 | `maccatalyst-sdk-minimum` (control) | 17.0 | build with no errors |
 
-The control legs use the same project and command; only `SupportedOSPlatformVersion` differs.
+The control cases use the same project and command; only `SupportedOSPlatformVersion` differs.
 
-There is no fix leg: the fix is a docs edit.
+There is no fix case: the fix is a docs edit.
 
-CI: (run link added after the first run)
+CI: [run 47405281141](https://github.com/TheCodeTraveler/docs-maui-min-os-repro/actions/runs/47405281141)
 
 Upstream issue: (to be filed)
 
 ## Root cause and recommended fix
 
-dotnet/macios sets `DOTNET_MIN_IOS_SDK_VERSION=15.0` and `DOTNET_MIN_MACCATALYST_SDK_VERSION=17.0` (macOS 14.0) for .NET 11. These become `MinSupportedOSPlatformVersion`, and the build fails below them (E7126). dotnet/maui 11.0.10 uses the same values (`Directory.Build.targets` lines 43 and 51). The docs' `>=net-maui-11.0` moniker only had Android changed to 24.
+dotnet/macios sets `DOTNET_MIN_IOS_SDK_VERSION=15.0` and `DOTNET_MIN_MACCATALYST_SDK_VERSION=17.0` (macOS 14.0) for .NET 11. These become `MinSupportedOSPlatformVersion`, and the build fails below them ("The SupportedOSPlatformVersion value '12.2' in the project file is lower than the minimum value '15.0'."). dotnet/maui 11.0.10 uses the same values (`Directory.Build.targets` lines 43 and 51). The docs' `>=net-maui-11.0` moniker only had Android changed to 24.
 
 Edit `docs/supported-platforms.md` for `>=net-maui-11.0`: "iOS 15 or higher", and "macOS 14 or higher, using Mac Catalyst" in both lists.
 
-Not claimed: the `net-maui-10.0` page lists the SDK floor of the Xcode 26 workload band, which is intentional (dotnet/docs-maui#2813).
+In dotnet/docs-maui#2813, the page was said to list the actual minimum (then iOS 12.2), not the template default (15.0). For .NET 11 the actual minimum is iOS 15.0 and Mac Catalyst 17.0, because the SDK rejects lower values.
