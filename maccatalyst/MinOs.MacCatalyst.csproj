@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-maccatalyst</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.example.minos</ApplicationId>
+    <ValidateSceneManifest>false</ValidateSceneManifest>
+    <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+</Project>

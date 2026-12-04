@@ -1,0 +1,64 @@
+name: Repro
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  repro:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: '27.2'
+
+      - name: Setup .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Workload set 11.0.100.1 gives Microsoft.iOS/MacCatalyst 27.2.11039, the .NET 11 GA packs.
+      - name: Install the iOS and Mac Catalyst workloads
+        run: |
+          dotnet workload install ios maccatalyst --version 11.0.100.1
+          dotnet --info
+
+      # Each leg runs even if an earlier one failed, so the summary shows all four.
+      - name: Run bug leg, iOS at the docs' 12.2
+        run: ./run-leg.sh ios-docs-value ios/MinOs.Ios.csproj 12.2 bug 15.0
+
+      - name: Run control leg, iOS at the SDK minimum 15.0
+        if: always()
+        run: ./run-leg.sh ios-sdk-minimum ios/MinOs.Ios.csproj 15.0 control 15.0
+
+      - name: Run bug leg, Mac Catalyst at 15.0 (macOS 12, the docs' value)
+        if: always()
+        run: ./run-leg.sh maccatalyst-docs-value maccatalyst/MinOs.MacCatalyst.csproj 15.0 bug 17.0
+
+      - name: Run control leg, Mac Catalyst at the SDK minimum 17.0
+        if: always()
+        run: ./run-leg.sh maccatalyst-sdk-minimum maccatalyst/MinOs.MacCatalyst.csproj 17.0 control 17.0
+
+      - name: Assert every leg shows what it should
+        if: always()
+        run: ./summarize.sh
+
+      - name: Upload results and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: results
+          path: results/
+          if-no-files-found: error
